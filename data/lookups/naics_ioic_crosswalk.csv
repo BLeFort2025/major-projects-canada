@@ -1,0 +1,30 @@
+sector,subsector,naics_code,ioic_code,ioic_description
+Energy,Oil and Gas Extraction,2111,BS211000,Oil and gas extraction
+Energy,Oil and Gas Pipelines and Midstream,4861,BS486000,Pipeline transportation
+Energy,Hydroelectric Power Generation,221111,BS221110,Electric power generation - hydro
+Energy,Nuclear Power Generation,221113,BS221113,Electric power generation - nuclear
+Energy,Wind and Solar Power Generation,221119,BS221119,Electric power generation - renewables
+Energy,Electric Power Transmission and Distribution,22112,BS221120,Electric power transmission and distribution
+Energy,Natural Gas Distribution,2212,BS221200,Natural gas distribution
+Mining,Metal Ore Mining - Precious Metals (Gold/Silver),21222,BS212200,Metal ore mining - precious metals
+Mining,Metal Ore Mining - Base & Battery Metals (Copper/Nickel/Lithium/Cobalt),21223,BS212200,Metal ore mining - base metals
+Mining,Non-Metallic Mineral Mining (Potash/Diamonds/Aggregates),2123,BS212300,Non-metallic mineral mining
+Mining,Primary Metal & Smelting,3311,BS331000,Primary metal manufacturing
+Infrastructure,Transit and Rail Infrastructure,23799,BS230100,Other heavy and civil engineering construction
+Infrastructure,Highways Bridges and Tunnels,23731,BS230110,Highway street and bridge construction
+Infrastructure,Marine Ports and Waterways,23799,BS230120,Marine construction and port facilities
+Infrastructure,Water Sewer and Environmental Systems,23711,BS230130,Water and sewer system construction
+Infrastructure,Institutional and Healthcare Buildings,23622,BS230200,Commercial and institutional building construction
+Clean Technology,Hydrogen and Clean Fuels Production,32512,BS325100,Basic chemical manufacturing
+Clean Technology,Battery and EV Manufacturing,3361,BS336000,Transportation equipment manufacturing
+Clean Technology,Carbon Capture and Storage Infrastructure,23712,BS230100,Engineering construction - carbon infrastructure
+Clean Technology,Biofuels and Biomass,32519,BS325190,Other basic chemical manufacturing
+Forestry,Forestry Logging and Forest Access Roads,1133,BS113000,Forestry and logging
+Forestry,Wood Product and Mass Timber Manufacturing,3211,BS321000,Wood product manufacturing
+Forestry,Pulp and Paper Mills,3221,BS322000,Paper manufacturing
+Agri-Food,Grain and Oilseed Crushing & Processing,3112,BS311000,Food manufacturing - grain and oilseed milling
+Agri-Food,Plant Protein & Alternative Food Manufacturing,3119,BS311000,Food manufacturing - specialty foods and protein
+Agri-Food,Meat and Poultry Processing,3116,BS311000,Food manufacturing - meat processing
+Agri-Food,Agricultural Water & Irrigation Infrastructure,23711,BS230130,Water and sewer system construction
+Agri-Food,Agri-Nutrient & Fertilizer Manufacturing,3253,BS325100,Pesticide fertilizer and agricultural chemicals
+Other,General Commercial and Industrial,23621,BS230200,Industrial building construction

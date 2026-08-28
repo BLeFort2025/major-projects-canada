@@ -1,0 +1,25 @@
+# Proponent Categorization Regex Rules and Pattern Definitions
+
+public_patterns:
+  - name: "Government Bodies"
+    pattern: '(?i)\b(Government of|Province of|Gouvernement du|City of|Ville de|Town of|District of|Municipality of|Municipalité de|Regional District of|Ministry of|Ministère de|Department of)\b'
+    confidence: 0.95
+  - name: "Crown Corporations & Public Utilities"
+    pattern: '(?i)\b(Hydro[-\s]?|Power Authority|Electricity System Operator|Energy Mines|Water Services|Port Authority|Administration Portuaire|Airport Authority|Commission de transport|Transit Commission|Transport Agency|Infrastructure Ontario|CDPQ Infra|AECL|Parks Canada|Defence Construction|TransLink|Metrolinx|TTC|STM|VIA Rail)\b'
+    confidence: 0.95
+  - name: "Public Institutions"
+    pattern: '(?i)\b(University of|Université|College|Hospital|Centre Hospitalier|Health Authority|School Board|Public Works)\b'
+    confidence: 0.90
+
+p3_indigenous_patterns:
+  - name: "Indigenous Nations & Development Corps"
+    pattern: '(?i)\b(First Nation|Première Nation|Band Council|Tribal Council|Nation Development|Indigenous|Inuit|Métis|Cree|Haisla|Tahltan|Mikisew|Nisga|Squamish|Kwanlin|Dene|Innu|Mi.kmaq|Anishinaabe|Haida|Tla.amin|Tsleil-Waututh|Cowessess)\b'
+    confidence: 0.95
+  - name: "P3 Consortia & Joint Ventures"
+    pattern: '(?i)\b(Partnership|Limited Partnership|Partners LP|Consortium|Joint Venture|CJV|Bridging|Transit Group|Transit Solutions|Infrastructure Partners|Alliance Partners|Equity Partnership)\b'
+    confidence: 0.85
+
+private_patterns:
+  - name: "Standard Corporate Suffixes & Types"
+    pattern: '(?i)\b(Corp|Corporation|Inc|Incorporated|Incorporée|Ltd|Limited|Limitée|LLC|ULC|S.A.|G.P.|Resources|Energy|Mining|Metals|Petroleum|Pipeline|Holdings|Capital|Ventures|Industries|Chemicals|Renewables|Power Corp)\b'
+    confidence: 0.75

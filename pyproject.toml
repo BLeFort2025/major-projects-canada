@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "canada-major-projects-intelligence"
+version = "1.0.0"
+description = "Interactive geospatial dashboard and quantitative econometric impact modeling engine for Canadian major capital projects."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "streamlit>=1.35.0",
+    "pandas>=2.2.0",
+    "numpy>=1.26.0",
+    "pydeck>=0.9.0",
+    "plotly>=5.22.0",
+    "pydantic>=2.7.0",
+    "pyyaml>=6.0.1",
+    "openpyxl>=3.1.2",
+    "scipy>=1.13.0",
+    "pytest>=8.2.0",
+]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-ra -q"
+testpaths = [
+    "tests",
+]
+pythonpath = [
+    "."
+]
