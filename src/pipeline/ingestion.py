@@ -25,6 +25,8 @@ COLUMN_ALIASES = {
     "longitude": ["longitude", "long", "lon", "x", "longitude_dd"],
     "description": ["description", "summary", "project description", "details"],
     "iaac_id": ["iaac registry id", "iaac id", "registry id", "ceaa id", "iaac_id"],
+    "indigenous_partner": ["indigenous partner", "first nation partner", "indigenous nation", "indigenous_partner", "indigenous community"],
+    "indigenous_equity_pct": ["indigenous equity (%)", "indigenous equity", "equity %", "first nations equity", "indigenous_equity_pct", "indigenous equity pct"],
 }
 
 

@@ -12,17 +12,50 @@ from src.models.schema import (
     EconomicImpact,
     MultiYearDisbursement,
     DisbursementType,
+    ScenarioMode,
 )
 from src.models.io_multipliers import MultiplierManager
+from src.config import SCENARIO_WEIGHTS
 
 
 class EconomicEngine:
     """
     Computes macroeconomic impacts and multi-year distributions.
+    Supports TD Economics Supercycle scenario realization weighting.
     """
 
     def __init__(self, multiplier_manager: Optional[MultiplierManager] = None):
         self.manager = multiplier_manager or MultiplierManager()
+
+    def apply_scenario_weights(
+        self,
+        df: pd.DataFrame,
+        scenario_name: str = "Target Outlook"
+    ) -> pd.DataFrame:
+        """
+        Applies empirical realization probability weights based on the TD Economics Supercycle framework.
+        Adjusts CAPEX, GDP, Jobs, and Taxes by status-contingent realization rates.
+        """
+        weights_dict = SCENARIO_WEIGHTS.get(scenario_name, SCENARIO_WEIGHTS["Target Outlook"])
+        df_out = df.copy()
+
+        def get_weight(status):
+            return weights_dict.get(str(status), 0.5)
+
+        df_out["scenario_name"] = scenario_name
+        df_out["scenario_weight"] = df_out["status"].apply(get_weight)
+
+        # Weighted metrics
+        if "capex_millions_cad" in df_out.columns:
+            df_out["scenario_capex_m"] = df_out["capex_millions_cad"] * df_out["scenario_weight"]
+        if "total_gdp_m" in df_out.columns:
+            df_out["scenario_gdp_m"] = df_out["total_gdp_m"] * df_out["scenario_weight"]
+        if "total_jobs_fte" in df_out.columns:
+            df_out["scenario_jobs_fte"] = df_out["total_jobs_fte"] * df_out["scenario_weight"]
+        if "total_tax_m" in df_out.columns:
+            df_out["scenario_tax_m"] = df_out["total_tax_m"] * df_out["scenario_weight"]
+
+        return df_out
 
     def calculate_project_impact(self, row: pd.Series) -> Optional[EconomicImpact]:
         """
@@ -134,13 +167,16 @@ class EconomicEngine:
     def calculate_annual_trajectory(
         self,
         df_projects_with_impacts: pd.DataFrame,
-        disbursement_type: DisbursementType = DisbursementType.S_CURVE
+        disbursement_type: DisbursementType = DisbursementType.S_CURVE,
+        scenario_name: Optional[str] = None,
     ) -> pd.DataFrame:
         """
         Computes multi-year time-series trajectory of CAPEX disbursements,
         annualized GDP footprint, jobs, and taxes across all active projects.
+        Supports scenario probability weighting (TD Supercycle framework).
         """
         yearly_records: List[Dict[str, Any]] = []
+        scenario_weights_dict = SCENARIO_WEIGHTS.get(scenario_name, {}) if scenario_name else {}
 
         for _, row in df_projects_with_impacts.iterrows():
             capex = row.get("capex_millions_cad")
@@ -150,6 +186,16 @@ class EconomicEngine:
 
             if pd.isna(capex) or pd.isna(tot_gdp) or float(capex) <= 0:
                 continue
+
+            status = str(row.get("status", ""))
+            scen_weight = scenario_weights_dict.get(status, 1.0) if scenario_weights_dict else 1.0
+            if scen_weight <= 0:
+                continue
+
+            capex_adj = float(capex) * scen_weight
+            tot_gdp_adj = float(tot_gdp) * scen_weight
+            tot_jobs_adj = float(tot_jobs) * scen_weight
+            tot_tax_adj = float(tot_tax) * scen_weight
 
             start_yr = row.get("construction_start_year")
             end_yr = row.get("construction_end_year")
@@ -188,10 +234,10 @@ class EconomicEngine:
                     "project_name": row.get("project_name"),
                     "sector": row.get("sector"),
                     "province": row.get("province"),
-                    "annual_capex_m": float(capex) * w,
-                    "annual_gdp_m": float(tot_gdp) * w,
-                    "annual_jobs_fte": float(tot_jobs) * w,
-                    "annual_tax_m": float(tot_tax) * w,
+                    "annual_capex_m": capex_adj * w,
+                    "annual_gdp_m": tot_gdp_adj * w,
+                    "annual_jobs_fte": tot_jobs_adj * w,
+                    "annual_tax_m": tot_tax_adj * w,
                 })
 
         if not yearly_records:

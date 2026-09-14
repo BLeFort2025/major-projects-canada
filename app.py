@@ -33,6 +33,8 @@ from src.components.charts import (
     render_provincial_spotlight_view,
     render_sector_spotlight_view,
     render_proponent_spotlight_view,
+    render_supercycle_scenario_analysis,
+    render_indigenous_reconciliation_spotlight,
 )
 from src.components.tables import render_project_table
 
@@ -103,9 +105,10 @@ def main():
 
     # Sidebar Filters
     df_filtered, filter_meta = render_sidebar_filters(df_processed)
+    scenario_mode = filter_meta.get("scenario_mode", "Target Outlook")
 
-    # Top KPI Metrics Cards
-    render_kpi_cards(df_filtered)
+    # Top KPI Metrics Cards (Enhanced with Scenario Realization & Indigenous Capital)
+    render_kpi_cards(df_filtered, scenario_mode=scenario_mode)
     st.markdown("---")
 
     # Navigation Tabs
@@ -133,12 +136,17 @@ def main():
         render_economic_breakdown_charts(df_filtered)
         st.markdown("---")
         
+        # Supercycle Scenario Realization Analysis (TD Framework)
+        render_supercycle_scenario_analysis(df_filtered, scenario_mode=scenario_mode)
+        st.markdown("---")
+
         # Calculate Multi-Year Trajectory
         multiplier_mgr = MultiplierManager()
         engine = EconomicEngine(multiplier_mgr)
         trajectory_df = engine.calculate_annual_trajectory(
             df_filtered,
-            disbursement_type=filter_meta["disbursement_type"]
+            disbursement_type=filter_meta["disbursement_type"],
+            scenario_name=scenario_mode
         )
         render_timeline_trajectory_chart(trajectory_df)
 
@@ -165,15 +173,16 @@ def main():
             disbursement_type=filter_meta["disbursement_type"]
         )
 
-    # TAB 4: Provincial, Sector & Proponent Spotlights
+    # TAB 4: Provincial, Sector, Proponent & Indigenous Spotlights
     with tab4:
         st.markdown("### 📍 Targeted Intelligence Spotlight Hub")
-        st.caption("Drill down into specific Canadian provinces, economic sectors, or corporate/public lead organizations.")
+        st.caption("Drill down into specific Canadian provinces, economic sectors, corporate/public lead organizations, and Indigenous equity partnerships.")
 
-        subtab_prov, subtab_sec, subtab_prop, subtab_owner = st.tabs([
+        subtab_prov, subtab_sec, subtab_prop, subtab_indig, subtab_owner = st.tabs([
             "🍁 Provincial Spotlight (e.g. All Ontario Projects)",
             "⚡ Sector Spotlight",
             "🏢 Proponent Spotlight",
+            "🤝 Indigenous Equity & Reconciliation",
             "📊 Macro Ownership Breakdown",
         ])
 
@@ -185,6 +194,9 @@ def main():
 
         with subtab_prop:
             render_proponent_spotlight_view(df_filtered)
+
+        with subtab_indig:
+            render_indigenous_reconciliation_spotlight(df_filtered)
 
         with subtab_owner:
             render_proponent_deepdive_charts(df_filtered)

@@ -27,4 +27,9 @@ Agri-Food,Plant Protein & Alternative Food Manufacturing,3119,BS311000,Food manu
 Agri-Food,Meat and Poultry Processing,3116,BS311000,Food manufacturing - meat processing
 Agri-Food,Agricultural Water & Irrigation Infrastructure,23711,BS230130,Water and sewer system construction
 Agri-Food,Agri-Nutrient & Fertilizer Manufacturing,3253,BS325100,Pesticide fertilizer and agricultural chemicals
+Defence & Security Infrastructure,Military Base and Airfield Infrastructure,23799,BS230100,Heavy and civil engineering construction
+Defence & Security Infrastructure,Radar and Arctic Surveillance Installations,23713,BS230100,Communication and engineering construction
+Defence & Security Infrastructure,Naval Shipyard and Marine Support,23799,BS230120,Marine construction and port facilities
+AI & Digital Infrastructure,Hyperscale AI Data Center Campuses,23622,BS230200,Commercial and institutional building construction
+AI & Digital Infrastructure,High-Density AI Compute and Substation Grid Feeds,23713,BS230130,Electric power and communications engineering
 Other,General Commercial and Industrial,23621,BS230200,Industrial building construction

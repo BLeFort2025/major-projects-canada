@@ -114,16 +114,35 @@ def render_sidebar_filters(df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str, An
         help="Filter by estimated project capital expenditure."
     )
 
-    # 6. Include Projects with Undisclosed CAPEX
+    # 6. Indigenous Equity & Partnership Filter
+    only_indigenous = st.sidebar.checkbox(
+        "🤝 Indigenous Equity & Partnerships Only",
+        value=False,
+        help="Filter to show only major capital projects with verified First Nations or Inuit equity ownership or formal joint-venture partnerships."
+    )
+
+    # 7. Include Projects with Undisclosed CAPEX
     include_undisclosed = st.sidebar.checkbox(
         "Include Undisclosed CAPEX Projects",
         value=True,
         help="Show projects that do not have published cost figures."
     )
 
-    # 7. Multi-Year Disbursement Mode
+    # 8. Macro Scenario & Multi-Year Disbursement Mode
     st.sidebar.markdown("---")
-    st.sidebar.markdown("### 📈 Economic Modeling Settings")
+    st.sidebar.markdown("### 📈 Economic & Scenario Modeling")
+    
+    scenario_mode = st.sidebar.selectbox(
+        "⚡ Macro Scenario (TD Supercycle)",
+        options=[
+            "Target Outlook",
+            "Baseline (Committed Only)",
+            "Investment Supercycle (High Growth)"
+        ],
+        index=0,
+        help="Model economic realization scenarios based on TD Economics Supercycle framework: Baseline (100% committed Under Construction), Target (balanced pipeline), or Supercycle (maximum conversion)."
+    )
+
     disbursement_mode_str = st.sidebar.selectbox(
         "Disbursement S-Curve Profile",
         options=["S-Curve (Beta Distribution)", "Uniform Distribution"],
@@ -138,6 +157,13 @@ def render_sidebar_filters(df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str, An
 
     # Apply Filters
     df_filtered = df.copy()
+
+    if only_indigenous:
+        df_filtered = df_filtered[
+            (df_filtered["proponent_type"] == "P3_INDIGENOUS") |
+            (df_filtered["indigenous_equity_pct"].notna() & (df_filtered["indigenous_equity_pct"] > 0)) |
+            (df_filtered["indigenous_partner"].notna() & (df_filtered["indigenous_partner"] != ""))
+        ]
 
     if selected_provinces:
         df_filtered = df_filtered[df_filtered["province"].isin(selected_provinces)]
@@ -175,6 +201,8 @@ def render_sidebar_filters(df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str, An
         "selected_proponent_types": selected_proponent_types,
         "selected_statuses": selected_statuses,
         "capex_range": capex_range,
+        "only_indigenous": only_indigenous,
+        "scenario_mode": scenario_mode,
         "disbursement_type": disbursement_type,
     }
 

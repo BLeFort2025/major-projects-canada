@@ -50,6 +50,12 @@ class DisbursementType(str, Enum):
     S_CURVE = "S-Curve (Beta)"
 
 
+class ScenarioMode(str, Enum):
+    BASELINE = "Baseline (Committed Only)"
+    TARGET = "Target Outlook"
+    SUPERCYCLE = "Investment Supercycle (High Growth)"
+
+
 class MajorProject(BaseModel):
     project_id: str
     project_name: str
@@ -72,6 +78,9 @@ class MajorProject(BaseModel):
     coord_quality: CoordQuality = CoordQuality.EXACT_COORDINATE
     description: Optional[str] = None
     iaac_registry_id: Optional[str] = None
+    indigenous_equity_pct: Optional[float] = None
+    indigenous_partner: Optional[str] = None
+    scenario_weight: Optional[float] = 1.0
 
     @property
     def duration_years(self) -> int:

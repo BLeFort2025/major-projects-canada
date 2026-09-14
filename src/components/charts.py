@@ -868,3 +868,204 @@ def render_proponent_spotlight_view(df: pd.DataFrame):
     )
 
 
+def render_supercycle_scenario_analysis(df: pd.DataFrame, scenario_mode: str = "Target Outlook"):
+    """
+    Renders macroeconomic comparison chart inspired by TD Economics Supercycle Report.
+    Compares Baseline, Target, and High Investment Supercycle realization wedges.
+    """
+    from src.config import SCENARIO_WEIGHTS
+    valid_df = df.dropna(subset=["capex_millions_cad"]).copy()
+    if valid_df.empty:
+        st.info("No projects with valid CAPEX data available for scenario modeling.")
+        return
+
+    st.markdown("### 🚀 Macroeconomic Scenario Analysis (TD Economics Supercycle Framework)")
+    st.markdown(
+        """
+        *Inspired by TD Economics' August 2026 report (**'Triggering a Canadian Investment Supercycle'** by Beata Caranci & Derek Burleton).*  
+        Compares Canada's **Baseline** investment trajectory (committed construction only) against the **Target Outlook** and **High Investment Supercycle** (full regulatory conversion + private capital flywheel).
+        """
+    )
+
+    scenario_results = []
+    for sc_name, weights in SCENARIO_WEIGHTS.items():
+        w_capex = sum(row["capex_millions_cad"] * weights.get(str(row["status"]), 0.5) for _, row in valid_df.iterrows())
+        w_gdp = sum(row.get("total_gdp_m", 0.0) * weights.get(str(row["status"]), 0.5) for _, row in valid_df.iterrows())
+        w_jobs = sum(row.get("total_jobs_fte", 0.0) * weights.get(str(row["status"]), 0.5) for _, row in valid_df.iterrows())
+        scenario_results.append({
+            "Scenario": sc_name,
+            "Realized CAPEX ($B)": round(w_capex / 1000.0, 1),
+            "Realized GDP ($B)": round(w_gdp / 1000.0, 1),
+            "FTE Employment": int(round(w_jobs)),
+        })
+
+    sc_df = pd.DataFrame(scenario_results)
+
+    # Calculate Incremental Supercycle Upside Wedge
+    baseline_gdp = sc_df.loc[sc_df["Scenario"].str.startswith("Baseline"), "Realized GDP ($B)"].values[0]
+    supercycle_gdp = sc_df.loc[sc_df["Scenario"].str.startswith("Investment Supercycle"), "Realized GDP ($B)"].values[0]
+    gdp_wedge = supercycle_gdp - baseline_gdp
+
+    baseline_jobs = sc_df.loc[sc_df["Scenario"].str.startswith("Baseline"), "FTE Employment"].values[0]
+    supercycle_jobs = sc_df.loc[sc_df["Scenario"].str.startswith("Investment Supercycle"), "FTE Employment"].values[0]
+    jobs_wedge = supercycle_jobs - baseline_jobs
+
+    sc1, sc2, sc3, sc4 = st.columns(4)
+    with sc1:
+        st.metric("Active Scenario", scenario_mode)
+    with sc2:
+        st.metric("Baseline GDP (Committed)", f"${baseline_gdp:.1f}B CAD")
+    with sc3:
+        st.metric("Supercycle GDP Upside", f"${supercycle_gdp:.1f}B CAD", delta=f"+${gdp_wedge:.1f}B Wedge")
+    with sc4:
+        st.metric("Supercycle Job Creation Wedge", f"{supercycle_jobs:,} FTEs", delta=f"+{jobs_wedge:,} Jobs")
+
+    # Grouped Bar Chart of Scenarios
+    fig = go.Figure()
+    fig.add_trace(go.Bar(
+        x=sc_df["Scenario"],
+        y=sc_df["Realized CAPEX ($B)"],
+        name="Realized CAPEX ($B CAD)",
+        marker_color="#0D6EFD",
+        text=[f"${v:.1f}B" for v in sc_df["Realized CAPEX ($B)"]],
+        textposition="outside"
+    ))
+    fig.add_trace(go.Bar(
+        x=sc_df["Scenario"],
+        y=sc_df["Realized GDP ($B)"],
+        name="Macroeconomic GDP Contribution ($B CAD)",
+        marker_color="#198754",
+        text=[f"${v:.1f}B" for v in sc_df["Realized GDP ($B)"]],
+        textposition="outside"
+    ))
+
+    fig.update_layout(
+        title="<b>Macro Scenario Realization: Capital Mobilization vs. GDP Yield ($B CAD)</b>",
+        barmode="group",
+        yaxis_title="Billions of $CAD",
+        height=400,
+        margin=dict(l=20, r=20, t=50, b=20),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
+    )
+    st.plotly_chart(fig, use_container_width=True)
+
+
+def render_indigenous_reconciliation_spotlight(df: pd.DataFrame):
+    """
+    Renders dedicated spotlight analysis on Indigenous equity ownership, First Nations partnerships,
+    and economic reconciliation across major Canadian projects.
+    """
+    indig_mask = (
+        (df["proponent_type"] == "P3_INDIGENOUS") |
+        (df["indigenous_equity_pct"].notna() & (df["indigenous_equity_pct"] > 0)) |
+        (df["indigenous_partner"].notna() & (df["indigenous_partner"] != ""))
+    )
+    indig_df = df[indig_mask].copy()
+
+    if indig_df.empty:
+        st.info("No projects matching Indigenous equity criteria found in current filters.")
+        return
+
+    st.markdown("### 🤝 Indigenous Equity & Economic Reconciliation Spotlight")
+    st.markdown(
+        """
+        *Tracking verified First Nations and Inuit equity ownership, co-ownership, and joint governance partnerships across Canada's capital asset portfolio.*  
+        As highlighted by economists and policy leaders, **direct Indigenous equity participation** has become the defining prerequisite for major infrastructure and resource project realization.
+        """
+    )
+
+    valid_capex = indig_df.dropna(subset=["capex_millions_cad"])
+    total_capex = valid_capex["capex_millions_cad"].sum()
+    total_gdp = valid_capex["total_gdp_m"].sum() if "total_gdp_m" in valid_capex.columns else 0.0
+    total_jobs = valid_capex["total_jobs_fte"].sum() if "total_jobs_fte" in valid_capex.columns else 0.0
+
+    known_equity = indig_df.dropna(subset=["indigenous_equity_pct"])
+    avg_equity = known_equity["indigenous_equity_pct"].mean() if not known_equity.empty else 0.0
+
+    k1, k2, k3, k4 = st.columns(4)
+    with k1:
+        st.metric("Indigenous Capital Mobilized", f"${total_capex / 1000.0:.2f}B CAD" if total_capex >= 1000 else f"${total_capex:.1f}M CAD")
+    with k2:
+        st.metric("Partnered Mega-Projects", f"{len(indig_df)} Projects")
+    with k3:
+        st.metric("Avg First Nations Equity Stake", f"{avg_equity:.1f}%")
+    with k4:
+        st.metric("FTE Employment Generated", f"{int(round(total_jobs)):,} FTEs")
+
+    # Chart of Indigenous Equity Stakes (%)
+    col_chart, col_sec = st.columns([3, 2])
+
+    with col_chart:
+        st.markdown("##### 📊 Documented Indigenous Equity Ownership (%)")
+        chart_df = known_equity.sort_values("indigenous_equity_pct", ascending=True)
+        if not chart_df.empty:
+            fig_eq = go.Figure()
+            fig_eq.add_trace(go.Bar(
+                y=chart_df["project_name"].apply(lambda x: x[:35] + ("..." if len(x) > 35 else "")),
+                x=chart_df["indigenous_equity_pct"],
+                orientation="h",
+                marker_color="#198754",
+                text=[f"{pct:.1f}%" for pct in chart_df["indigenous_equity_pct"]],
+                textposition="outside"
+            ))
+            fig_eq.update_layout(
+                xaxis_title="Indigenous Equity Stake (%)",
+                xaxis=dict(range=[0, 115]),
+                height=340,
+                margin=dict(l=10, r=20, t=20, b=20)
+            )
+            st.plotly_chart(fig_eq, use_container_width=True)
+
+    with col_sec:
+        st.markdown("##### 🥧 Indigenous Capital by Sector")
+        sec_agg = valid_capex.groupby("sector", as_index=False)["capex_millions_cad"].sum()
+        fig_pie = go.Figure(data=[go.Pie(
+            labels=sec_agg["sector"],
+            values=sec_agg["capex_millions_cad"],
+            hole=0.45,
+            marker_colors=["#2CA02C", "#1F77B4", "#FF7F0E", "#9467BD", "#8C564B"]
+        )])
+        fig_pie.update_layout(
+            height=340,
+            margin=dict(l=10, r=10, t=20, b=20),
+            legend=dict(orientation="h", yanchor="bottom", y=-0.15, xanchor="center", x=0.5)
+        )
+        st.plotly_chart(fig_pie, use_container_width=True)
+
+    # Detailed Indigenous Project Roster
+    st.markdown("##### 📜 Verified Indigenous Partnerships & Equity Dossier")
+    display_cols = [
+        "project_name",
+        "indigenous_partner",
+        "indigenous_equity_pct",
+        "province",
+        "sector",
+        "capex_millions_cad",
+        "status",
+        "stage",
+    ]
+    avail_cols = [c for c in display_cols if c in indig_df.columns]
+    table_view = indig_df[avail_cols].copy()
+    table_view.columns = [
+        "Project Name",
+        "First Nation / Inuit Partner",
+        "Indigenous Equity (%)",
+        "Prov",
+        "Sector",
+        "CAPEX ($M CAD)",
+        "Status",
+        "Stage",
+    ]
+
+    st.dataframe(
+        table_view,
+        hide_index=True,
+        use_container_width=True,
+        column_config={
+            "Indigenous Equity (%)": st.column_config.NumberColumn(format="%.1f%%"),
+            "CAPEX ($M CAD)": st.column_config.NumberColumn(format="$%.1f M"),
+        }
+    )
+
+
+

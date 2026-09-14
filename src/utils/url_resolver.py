@@ -58,6 +58,16 @@ VERIFIED_PROPONENT_URLS = {
     "West Fraser Timber Co. Ltd.": ("https://www.westfraser.com", "West Fraser Mass Timber"),
     "Resolute Forest Products Inc.": ("https://www.resolutefp.com", "Resolute Forest Products"),
     "J.D. Irving Limited": ("https://www.jdirving.com", "J.D. Irving Operations"),
+    "Department of National Defence": ("https://www.canada.ca/en/department-national-defence.html", "Department of National Defence Portal"),
+    "Defence Construction Canada": ("https://www.dcc-cdc.gc.ca", "Defence Construction Canada Portal"),
+    "Irving Shipbuilding Inc.": ("https://shipsforcanada.ca", "Irving Shipbuilding Official Portal"),
+    "Irving Shipbuilding": ("https://shipsforcanada.ca", "Irving Shipbuilding Official Portal"),
+    "Seaspan Vancouver Shipyards": ("https://www.seaspan.com", "Seaspan Shipyards Official Portal"),
+    "Amazon Web Services Canada": ("https://aws.amazon.com/canada", "AWS Canada Cloud & AI Portal"),
+    "Amazon Web Services": ("https://aws.amazon.com/canada", "AWS Canada Cloud & AI Portal"),
+    "Microsoft Canada": ("https://www.microsoft.com/en-ca", "Microsoft Canada Cloud & AI"),
+    "QScale": ("https://www.qscale.com", "QScale High-Density AI Compute"),
+    "Vantage Data Centers": ("https://vantage-dc.com", "Vantage Data Centers Portal"),
 }
 
 

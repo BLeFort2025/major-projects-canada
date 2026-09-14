@@ -207,6 +207,30 @@ def clean_projects_dataframe(df_raw: pd.DataFrame) -> pd.DataFrame:
         if iaac_id.lower() == "nan":
             iaac_id = ""
 
+        # Indigenous Partner & Equity Stake
+        indig_partner = row.get("indigenous_partner")
+        if pd.isna(indig_partner) or not indig_partner:
+            indig_partner = row.get("Indigenous Partner")
+        
+        if pd.isna(indig_partner) or not str(indig_partner).strip() or str(indig_partner).lower() == "nan":
+            indig_partner = None
+        else:
+            indig_partner = str(indig_partner).strip()
+
+        indig_equity_raw = row.get("indigenous_equity_pct")
+        if pd.isna(indig_equity_raw) or indig_equity_raw is None:
+            indig_equity_raw = row.get("Indigenous Equity (%)")
+
+        indig_equity_pct = None
+        if pd.notna(indig_equity_raw) and indig_equity_raw is not None:
+            try:
+                clean_pct_str = str(indig_equity_raw).replace("%", "").strip()
+                val_pct = float(clean_pct_str)
+                if 0.0 <= val_pct <= 100.0:
+                    indig_equity_pct = val_pct
+            except (ValueError, TypeError):
+                indig_equity_pct = None
+
         project_id = f"CA-PRJ-{idx+1:04d}-{uuid.uuid4().hex[:6]}"
 
         cleaned_records.append({
@@ -227,6 +251,8 @@ def clean_projects_dataframe(df_raw: pd.DataFrame) -> pd.DataFrame:
             "coord_quality": coord_quality.value,
             "description": desc,
             "iaac_registry_id": iaac_id,
+            "indigenous_partner": indig_partner,
+            "indigenous_equity_pct": indig_equity_pct,
         })
 
     return pd.DataFrame(cleaned_records)

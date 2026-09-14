@@ -55,6 +55,8 @@ STANDARD_SECTORS = [
     "Clean Technology",
     "Forestry",
     "Agri-Food",
+    "Defence & Security Infrastructure",
+    "AI & Digital Infrastructure",
     "Other",
 ]
 
@@ -80,5 +82,32 @@ SECTOR_COLORS_HEX = {
     "Clean Technology": "#2CA02C",
     "Forestry": "#17BECF",
     "Agri-Food": "#E377C2",
+    "Defence & Security Infrastructure": "#4B5320",
+    "AI & Digital Infrastructure": "#9467BD",
     "Other": "#7F7F7F",
+}
+
+# Macroeconomic Realization Scenarios (TD Supercycle Framework)
+SCENARIO_WEIGHTS = {
+    "Baseline (Committed Only)": {
+        "Under Construction": 1.0,
+        "Under Regulatory Review": 0.0,
+        "Announced / Planning": 0.0,
+        "Completed": 1.0,
+        "Suspended / Cancelled": 0.0,
+    },
+    "Target Outlook": {
+        "Under Construction": 1.0,
+        "Under Regulatory Review": 0.65,
+        "Announced / Planning": 0.35,
+        "Completed": 1.0,
+        "Suspended / Cancelled": 0.0,
+    },
+    "Investment Supercycle (High Growth)": {
+        "Under Construction": 1.0,
+        "Under Regulatory Review": 1.0,
+        "Announced / Planning": 0.85,
+        "Completed": 1.0,
+        "Suspended / Cancelled": 0.0,
+    },
 }

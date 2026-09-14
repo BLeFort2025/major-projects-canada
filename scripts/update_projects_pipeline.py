@@ -105,6 +105,9 @@ def run_pipeline_update() -> Dict[str, Any]:
     total_jobs = valid_capex["total_jobs_fte"].sum()
     under_review_count = len(enriched_df[enriched_df["status"] == "Under Regulatory Review"])
     under_construction_count = len(enriched_df[enriched_df["status"] == "Under Construction"])
+    indig_df = enriched_df[enriched_df["indigenous_equity_pct"].notna() & (enriched_df["indigenous_equity_pct"] > 0)]
+    indig_count = len(indig_df)
+    indig_capex = indig_df["capex_millions_cad"].dropna().sum()
 
     end_time = datetime.now()
     duration_secs = (end_time - start_time).total_seconds()
@@ -116,6 +119,8 @@ def run_pipeline_update() -> Dict[str, Any]:
         "total_projects": len(enriched_df),
         "under_construction_projects": under_construction_count,
         "under_regulatory_review_projects": under_review_count,
+        "indigenous_partnered_projects": indig_count,
+        "indigenous_partnered_capex_m": round(indig_capex, 2),
         "total_capex_millions_cad": round(total_capex, 2),
         "total_gdp_impact_millions_cad": round(total_gdp, 2),
         "total_jobs_fte": int(round(total_jobs)),
